@@ -22,11 +22,17 @@ esac
 [ -f "$file_path" ] || exit 0
 
 matches="$(grep -n "console\.log" "$file_path")"
+
+# Allowed exception (logging-standards skill): the startup message in server.js.
+if [ "$(basename "$file_path")" = "server.js" ]; then
+  matches="$(printf '%s\n' "$matches" | grep -iv "listening on")"
+fi
+
 if [ -n "$matches" ]; then
   {
     echo "console.log found in $file_path (see the logging-standards skill):"
     echo "$matches"
-    echo "Remove it unless it is the server startup message."
+    echo "Remove these statements."
   } >&2
   exit 2
 fi
